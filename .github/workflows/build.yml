@@ -1,0 +1,17 @@
+name: Build
+
+on:
+    workflow_dispatch:
+    pull_request:
+        branches: ["master", "homolog"]
+
+jobs: 
+    build-and-test:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: actions/setup-dotnet@v4
+              with:
+                dotnet-version: '9.0.x'
+    
