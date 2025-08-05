@@ -5,7 +5,25 @@ on:
     pull_request:
         branches: ["master"]
 
-jobs: 
+jobs:
+    versioning:
+        runs-on: ubuntu-latest
+        outputs:
+            version: ${{steps.version.outputs.version}}
+        permissions:
+            contents: write
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                ref: ${{ github.head_ref }} 
+                fetch-depth: 0
+
+            - uses: codacy/git-version@2.8.3
+              id: version
+              with:
+                release-branch: master
+                prefix: v
+
     build-and-test:
         runs-on: ubuntu-latest
         steps:
