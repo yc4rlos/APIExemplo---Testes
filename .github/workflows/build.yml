@@ -3,7 +3,7 @@ name: Build
 on:
     workflow_dispatch:
     pull_request:
-        branches: ["master", "homolog"]
+        branches: ["master"]
 
 jobs: 
     build-and-test:
@@ -19,5 +19,7 @@ jobs:
               run: dotnet restore ./APIExemplo.sln
             
             - name: Build
-              run: dotnet build ./APIExemplo.sln
-    
+              run: dotnet build ./APIExemplo.sln --no-restore --configuration Release
+            
+            - name: Test
+              run: dotnet test ./APIExemplo.sln --no-restore --no-build --configuration Release --logger trx --results-directory "TestResults"
