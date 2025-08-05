@@ -1,0 +1,61 @@
+name: Build
+
+on:
+    workflow_dispatch:
+    push:
+        branches: ["master"]
+    pull_request:
+        branches: ["master"]
+
+jobs:
+    versioning:
+        runs-on: ubuntu-latest
+        outputs:
+            version: ${{steps.version.outputs.version}}
+        permissions:
+            contents: write
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                ref: ${{ github.head_ref }} 
+                fetch-depth: 0
+
+            - uses: codacy/git-version@2.8.3
+              id: version
+              with:
+                release-branch: master
+                prefix: v
+            
+            - name: Show the version
+              run: |
+                echo ${{ steps.version.outputs.version }}
+
+            - name: Tag the repository
+              env:
+                GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              run: |
+                echo "::notice:: ${{ steps.version.outputs.version }}"
+                git config --global user.email "${{ github.actor }}@users.noreply.github.com"
+                git config --global user.name "${{ github.actor }}"
+                git tag -a ${{ steps.version.outputs.version }} -m "Release ${{ steps.version.outputs.version }}"
+                 git push --tags
+              if: github.ref == 'refs/heads/master'
+
+
+    build-and-test:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: actions/setup-dotnet@v4
+              with:
+                dotnet-version: '9.0.x'
+
+            - name: Restore packages
+              run: dotnet restore ./APIExemplo.sln
+            
+            - name: Build
+              run: dotnet build ./APIExemplo.sln --no-restore --configuration Release
+            
+            - name: Test
+              run: dotnet test ./APIExemplo.sln --no-restore --no-build --configuration Release --logger trx --results-directory "TestResults"
